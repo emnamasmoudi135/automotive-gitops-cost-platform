@@ -1,0 +1,14 @@
+*.env
+.vault_pass
+*.pem
+*.key
+*.tfstate
+*.tfstate.backup
+.terraform/
+__pycache__/
+*.pyc
+.pytest_cache/
+venv/
+.venv/
+*.log
+.DS_Store
