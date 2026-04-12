@@ -1,0 +1,74 @@
+---
+- name: Bootstrap Automotive GitOps Platform Development Environment
+  hosts: local
+  become: true
+
+  vars:
+    project_dir: "{{ ansible_env.HOME }}/automotive-gitops-cost-platform"
+
+  tasks:
+
+    - name: Update apt package cache
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Install system dependencies
+      apt:
+        name:
+          - curl
+          - wget
+          - unzip
+          - git
+          - ca-certificates
+          - gnupg
+        state: present
+
+    - name: Install Python 3.11 and pip
+      apt:
+        name:
+          - python3.11
+          - python3-pip
+        state: present
+
+    - name: Install Python project dependencies
+      pip:
+        name:
+          - ansible
+          - boto3
+          - localstack
+          - awscli-local
+        state: present
+
+    - name: Create project directory structure
+      file:
+        path: "{{ project_dir }}/{{ item }}"
+        state: directory
+        mode: '0755'
+      loop:
+        - services/cost-watcher
+        - services/pr-bot
+        - services/api-gateway
+        - services/report-engine
+        - helm/cost-watcher/templates
+        - helm/pr-bot/templates
+        - ansible/playbooks
+        - ansible/roles
+        - terraform/environments/local
+        - terraform/environments/aws
+        - argocd/apps
+        - monitoring/prometheus
+        - monitoring/grafana/dashboards
+        - .github/workflows
+        - docs
+        - database/migrations
+
+    - name: Configure Git global settings
+      git_config:
+        name: "{{ item.name }}"
+        scope: global
+        value: "{{ item.value }}"
+      loop:
+        - { name: "user.name", value: "emasmoudi135" }
+        - { name: "user.email", value: "emasmoudi135@gmail.com" }
+        - { name: "core.editor", value: "code --wait" }
